@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Помощник по ремонту</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-container">
+    <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="tasks">📋 Задачи</button>
+        <button class="tab-btn" data-tab="materialsCalc">🧮 Расчёт материалов</button>
+        <button class="tab-btn" data-tab="receipts">🧾 Чеки</button>
+        <button class="tab-btn" data-tab="calendar">📅 Календарь</button>
+        <button class="tab-btn" data-tab="reports">📊 Отчёты</button>
+    </div>
+
+    <div id="tasks" class="tab-content active">
+        <div class="card">
+            <h3>➕ Новая задача</h3>
+            <div class="form-row">
+                <div class="form-group"><input type="text" id="taskTitle" placeholder="Название задачи"></div>
+                <div class="form-group"><input type="text" id="taskDesc" placeholder="Описание"></div>
+                <div class="form-group"><input type="date" id="taskDeadline"></div>
+                <div class="form-group">
+                    <select id="taskPriority">
+                        <option value="Низкий">Низкий</option>
+                        <option value="Средний" selected>Средний</option>
+                        <option value="Высокий">Высокий</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select id="taskStatus">
+                        <option value="в работе">В работе</option>
+                        <option value="завершено">Завершено</option>
+                        <option value="отложено">Отложено</option>
+                    </select>
+                </div>
+                <button id="addTaskBtn">➕ Добавить</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📋 Список задач</h3>
+            <div class="filter-bar">
+                <input type="text" id="taskSearch" placeholder="Поиск">
+                <select id="filterStatus">
+                    <option value="all">Все статусы</option>
+                    <option value="в работе">В работе</option>
+                    <option value="завершено">Завершено</option>
+                    <option value="отложено">Отложено</option>
+                </select>
+                <select id="sortBy">
+                    <option value="date">По дате</option>
+                    <option value="priority">По приоритету</option>
+                </select>
+                <button id="applyFilters" class="secondary">Применить</button>
+            </div>
+            <table><thead><tr><th>Название</th><th>Статус</th><th>Дедлайн</th><th>Приоритет</th><th></th></tr></thead><tbody id="tasksTbody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="materialsCalc" class="tab-content">
+        <div class="card">
+            <h3>📐 Калькулятор материалов</h3>
+            <div class="form-row">
+                <div class="form-group"><select id="materialSelect"></select></div>
+                <div class="form-group"><input type="number" id="areaInput" step="0.1" value="10" placeholder="Площадь м²"></div>
+                <button id="calcBtn">🧮 Рассчитать</button>
+            </div>
+            <div id="calcResult" class="calc-result">Результат появится здесь</div>
+        </div>
+        <div class="card">
+            <h3>📦 Справочник материалов</h3>
+            <table><thead><tr><th>Название</th><th>Расход на м²</th><th>Цена</th></tr></thead><tbody id="materialsTable"></tbody></table>
+        </div>
+    </div>
+
+    <div id="receipts" class="tab-content">
+        <div class="card">
+            <h3>📎 Добавить чек</h3>
+            <div class="form-row">
+                <div class="form-group"><input type="text" id="receiptName" placeholder="Название"></div>
+                <div class="form-group"><input type="number" id="receiptAmount" placeholder="Сумма ₽"></div>
+                <div class="form-group"><input type="text" id="receiptCategory" placeholder="Категория"></div>
+                <div class="form-group"><input type="date" id="receiptDate"></div>
+                <div class="form-group"><input type="file" id="receiptFile" accept="image/*,application/pdf"></div>
+                <button id="addReceiptBtn">💾 Сохранить</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📑 История чеков</h3>
+            <input type="text" id="receiptSearch" placeholder="Поиск" style="width:100%; margin-bottom:16px">
+            <div id="receiptsList"></div>
+        </div>
+    </div>
+
+    <div id="calendar" class="tab-content">
+        <div class="card">
+            <h3>📆 Календарь дедлайнов</h3>
+            <div id="calendarView"></div>
+            <button id="reminderBtn" class="secondary" style="margin-top:16px">🔔 Проверить напоминания</button>
+        </div>
+    </div>
+
+    <div id="reports" class="tab-content">
+        <div class="card">
+            <h3>📈 Диаграмма расходов</h3>
+            <canvas id="expensesChart" height="250"></canvas>
+        </div>
+        <div class="card">
+            <h3>📋 Сводка за период</h3>
+            <div class="form-row">
+                <div class="form-group"><input type="date" id="reportStart"></div>
+                <div class="form-group"><input type="date" id="reportEnd"></div>
+                <button id="summaryBtn">Показать</button>
+            </div>
+            <div id="summaryResult"></div>
+        </div>
+        <div class="card">
+            <h3>📤 Экспорт</h3>
+            <button id="pdfBtn">📄 PDF</button>
+            <button id="csvBtn">📊 CSV</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/receipts.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
